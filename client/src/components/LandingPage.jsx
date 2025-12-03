@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 import axios from "axios";
 
-const API = "http://localhost:5000/api/leads";
+const API =
+  (import.meta.env.VITE_API_URL || "https://happyfeet-api.onrender.com") +
+  "/api/leads";
 
 export default function LandingPage() {
   const [data, setData] = useState({
@@ -12,9 +14,16 @@ export default function LandingPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await axios.post(API, data);
-    alert("Form submitted & saved to MongoDB!");
-    setData({ name: "", email: "", message: "" });
+
+    try {
+      await axios.post(API, data);
+      alert("Form submitted & saved to MongoDB!");
+
+      setData({ name: "", email: "", message: "" });
+    } catch (error) {
+      console.error(error);
+      alert("Error submitting form. Please try again.");
+    }
   };
 
   return (
@@ -24,6 +33,7 @@ export default function LandingPage() {
 
       <form onSubmit={handleSubmit}>
         <input
+          required
           style={{ display: "block", marginBottom: "10px", padding: "8px" }}
           placeholder="Name"
           value={data.name}
@@ -31,6 +41,7 @@ export default function LandingPage() {
         />
 
         <input
+          required
           style={{ display: "block", marginBottom: "10px", padding: "8px" }}
           placeholder="Email"
           value={data.email}
@@ -38,6 +49,7 @@ export default function LandingPage() {
         />
 
         <textarea
+          required
           style={{ display: "block", marginBottom: "10px", padding: "8px" }}
           placeholder="Message"
           value={data.message}
